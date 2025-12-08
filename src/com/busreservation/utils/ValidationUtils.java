@@ -6,10 +6,10 @@ package com.busreservation.utils;
 public class ValidationUtils {
 
     /**
-     * TC Kimlik Numarası validasyonu.
+     * TC Kimlik Numarası validasyonu (basit).
      * - 11 haneli olmalı
      * - Tüm karakterler rakam olmalı
-     * - Luhn algoritması kontrolü
+     * - İlk karakter 0 olamaz
      */
     public static boolean isValidTCNumber(String tcNumber) {
         // Boş kontrol
@@ -32,30 +32,7 @@ public class ValidationUtils {
             return false;
         }
 
-        // Luhn algoritması
-        int[] digits = new int[11];
-        for (int i = 0; i < 11; i++) {
-            digits[i] = Character.getNumericValue(tcNumber.charAt(i));
-        }
-
-        // 10. ve 11. haneleri kontrol et
-        int oddSum = 0, evenSum = 0;
-
-        for (int i = 0; i < 10; i++) {
-            if (i % 2 == 0) {
-                oddSum += digits[i];
-            } else {
-                evenSum += digits[i];
-            }
-        }
-
-        int tenthDigit = (oddSum + evenSum * 7) % 10;
-        if (tenthDigit != digits[9]) {
-            return false;
-        }
-
-        int eleventhDigit = (oddSum + evenSum) % 10;
-        return eleventhDigit == digits[10];
+        return true;
     }
 
     /**

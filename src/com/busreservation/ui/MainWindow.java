@@ -39,7 +39,6 @@ public class MainWindow {
         this.stage = primaryStage;
         stage.setOnCloseRequest(event -> saveDataOnExit());
 
-        // Servisleri başlat
         this.busTripService = new BusTripService();
         this.customerService = new CustomerService();
         initializeSampleData();
@@ -49,7 +48,6 @@ public class MainWindow {
     }
 
     private void initializeSampleData() {
-        // 15 örnek sefer
         BusTrip trip1 = new BusTrip("TR001", "İstanbul", "Ankara",
                 LocalDateTime.of(2025, 12, 5, 9, 0),
                 LocalDateTime.of(2025, 12, 5, 15, 0), 40, 150.0);
@@ -178,30 +176,27 @@ public class MainWindow {
         reservationPanel = new ReservationPanel(reservationService, seatSelectionPanel);
         reservationPanel.setPrefWidth(350);
 
+        // ✅ DÜZELTME: Sefer seçildiğinde PANELLERI GÜNCELLE, YENİ OLUŞTURMA
         tripSelectionPanel.setOnTripSelected(trip -> {
+            // Eski servisleri temizle, yenisini oluştur
             seatService = new SeatService(40);
             reservationService = new ReservationService(seatService);
             reportService = new ReportService(reservationService);
 
-            tripSelectionPanel = new TripSelectionPanel(busTripService, seatService);
-            tripSelectionPanel.setPrefWidth(300);
-
-            seatSelectionPanel = new SeatSelectionPanel(); // We will fix this class next
-            seatSelectionPanel.setPrefWidth(500);
-
-            reservationPanel = new ReservationPanel(reservationService, seatSelectionPanel);
-            reservationPanel.setPrefWidth(350);
+            // Panellere YENİ servis nesnelerini set et (Panelleri değiştirme!)
+            reservationPanel.setReservationService(reservationService);
+            seatSelectionPanel.displaySeats(seatService.getAllSeats());
+            reservationPanel.setSelectedTrip(trip);  // ✅ BU ÖNEMLÎ!
+            tripSelectionPanel.setSeatService(seatService);
         });
 
-
         tabContent.getChildren().addAll(tripSelectionPanel, seatSelectionPanel, reservationPanel);
-        tab.setContent(tabContent);
-        ScrollPane mainScroll = new ScrollPane(tabContent);
-        mainScroll.setFitToHeight(true); // Content matches height
-        mainScroll.setFitToWidth(true);  // Content matches width (prevents horizontal scroll if possible)
-        mainScroll.setPannable(true);    // Allows drag-scrolling
 
-        // Set the ScrollPane as the tab content, NOT the HBox directly
+        ScrollPane mainScroll = new ScrollPane(tabContent);
+        mainScroll.setFitToHeight(true);
+        mainScroll.setFitToWidth(true);
+        mainScroll.setPannable(true);
+
         tab.setContent(mainScroll);
         return tab;
     }
@@ -213,9 +208,8 @@ public class MainWindow {
         searchService = new SearchService(busTripService, seatService);
         searchPanel = new SearchPanel(searchService);
 
-        // Arama sonuçlarından sefer seçildiğinde rezervasyon sekmesine geç
         searchPanel.setOnTripSelectedFromResults(trip -> {
-            tabPane.getSelectionModel().select(0); // Rezervasyon tab
+            tabPane.getSelectionModel().select(0);
             tripSelectionPanel.selectTrip(trip);
             reservationPanel.setSelectedTrip(trip);
         });

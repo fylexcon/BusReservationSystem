@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 /**
  * Koltuk seçim paneli (geliştirilmiş).
  * Gerçek otobüs düzeni: 2 (A, B) + koridor + 2 (C, D)
- * 20 sıra x 4 koltuk = 80 koltuk (sistem 40 olacak şekilde ayarlanabilir)
+ * 10 sıra x 4 koltuk = 40 koltuk
  *
  * Koltuk seçimi:
  * - 1. Tıklama: Koltuk seçili (mavi)
@@ -30,7 +30,7 @@ public class SeatSelectionPanel extends VBox {
     private ScrollPane gridScrollPane;
     private GridPane seatGrid;
     private Map<Integer, Button> seatButtons;
-    private Map<Integer, Seat> seatDataMap; // Stores REAL data
+    private Map<Integer, Seat> seatDataMap;
     private int selectedSeatNumber;
     private Consumer<Integer> onSeatSelected;
     private Label selectedSeatLabel;
@@ -44,13 +44,12 @@ public class SeatSelectionPanel extends VBox {
         this.setSpacing(10);
         this.setStyle("-fx-border-color: #e0e0e0; -fx-border-radius: 10; -fx-border-width: 1;");
 
-        // Initialize empty
         initializeUI(0);
     }
 
     private void initializeUI(int i) {
         // Başlık
-        Label titleLabel = new Label("🚌 Koltuk Düzeni");
+        Label titleLabel = new Label("🚌 Koltuk Düzeni (40 Koltuk)");
         titleLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold;");
 
         // İstatistikler
@@ -84,50 +83,43 @@ public class SeatSelectionPanel extends VBox {
         seatGrid.setPadding(new Insets(20));
         seatGrid.setStyle("-fx-background-color: #ffffff; -fx-border-radius: 10; -fx-border-width: 1; -fx-border-color: #cccccc;");
 
-        // Sıra numaraları (sol taraf)
-        for (int row = 0; row < 20; row++) {
+        int seatNumber = 1;
+
+        // 10 sıra x 4 koltuk = 40 koltuk
+        for (int row = 0; row < 10; row++) {
+            // Sıra numarası (sol taraf)
             Label rowLabel = new Label(String.valueOf(row + 1));
             rowLabel.setStyle("-fx-font-weight: bold; -fx-text-alignment: center;");
             rowLabel.setPrefWidth(30);
             seatGrid.add(rowLabel, 0, row);
-        }
 
-        // Koltukları oluştur: A, B | koridor | C, D
-        for (int row = 0; row < 20; row++) {
-            // Sol taraf: A (sütun 1), B (sütun 2)
-            for (int col = 0; col < 2; col++) {
-                int seatNumber = row * 4 + col + 1;  // 1-80 arası
-                // Sistem 40 koltuk olacak şekilde ayarla
-                if (seatNumber <= 40) {
-                    Button seatButton = createSeatButton(seatNumber, row, col + 1);
-                    seatButtons.put(seatNumber, seatButton);
-                    seatGrid.add(seatButton, col + 1, row);
-                }
-            }
+            // Koltuk 1 (A)
+            Button seatButton1 = createSeatButton(seatNumber, row, 1);
+            seatButtons.put(seatNumber, seatButton1);
+            seatGrid.add(seatButton1, 1, row);
+            seatNumber++;
+
+            // Koltuk 2 (B)
+            Button seatButton2 = createSeatButton(seatNumber, row, 2);
+            seatButtons.put(seatNumber, seatButton2);
+            seatGrid.add(seatButton2, 2, row);
+            seatNumber++;
 
             // Koridor (sütun 3 - boş)
             Label corridor = new Label();
             seatGrid.add(corridor, 3, row);
 
-            // Sağ taraf: C (sütun 4), D (sütun 5)
-            for (int col = 2; col < 4; col++) {
-                int seatNumber = row * 4 + col + 1;  // 41-80 arası (sistem için: 21-40)
-                // Sistem 40 koltuk olacak şekilde ayarla
-                if (seatNumber - 40 <= 40 && seatNumber > 40) {
-                    // Seatnumber'ı 21-40 aralığına çevir
-                    int adjustedNumber = seatNumber - 40;
-                    Button seatButton = createSeatButton(adjustedNumber, row, col + 1);
-                    seatButtons.put(adjustedNumber, seatButton);
-                    seatGrid.add(seatButton, col + 1, row);
-                } else if (seatNumber <= 40) {
-                    int adjustedNumber = 20 + row * 2 + (col - 2) + 1;
-                    if (adjustedNumber <= 40) {
-                        Button seatButton = createSeatButton(adjustedNumber, row, col + 1);
-                        seatButtons.put(adjustedNumber, seatButton);
-                        seatGrid.add(seatButton, col + 1, row);
-                    }
-                }
-            }
+            // Koltuk 3 (C)
+            Button seatButton3 = createSeatButton(seatNumber, row, 3);
+            seatButtons.put(seatNumber, seatButton3);
+            seatGrid.add(seatButton3, 4, row);
+            seatNumber++;
+
+            // Koltuk 4 (D)
+            Button seatButton4 = createSeatButton(seatNumber, row, 4);
+            seatButtons.put(seatNumber, seatButton4);
+            seatGrid.add(seatButton4, 5, row);
+            seatNumber++;
         }
 
         // Layout
@@ -278,5 +270,5 @@ public class SeatSelectionPanel extends VBox {
         for (Seat seat : seats) {
             updateSeatStatus(seat.getSeatNumber(), seat.getStatus());
         }
-    }
+
 }
