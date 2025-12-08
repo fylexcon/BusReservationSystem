@@ -182,14 +182,27 @@ public class MainWindow {
             seatService = new SeatService(40);
             reservationService = new ReservationService(seatService);
             reportService = new ReportService(reservationService);
-            reservationPanel.setReservationService(reservationService);
-            seatSelectionPanel.displaySeats(seatService.getAllSeats());
-            reservationPanel.setSelectedTrip(trip);
-            tripSelectionPanel.setSeatService(seatService);
+
+            tripSelectionPanel = new TripSelectionPanel(busTripService, seatService);
+            tripSelectionPanel.setPrefWidth(300);
+
+            seatSelectionPanel = new SeatSelectionPanel(); // We will fix this class next
+            seatSelectionPanel.setPrefWidth(500);
+
+            reservationPanel = new ReservationPanel(reservationService, seatSelectionPanel);
+            reservationPanel.setPrefWidth(350);
         });
+
 
         tabContent.getChildren().addAll(tripSelectionPanel, seatSelectionPanel, reservationPanel);
         tab.setContent(tabContent);
+        ScrollPane mainScroll = new ScrollPane(tabContent);
+        mainScroll.setFitToHeight(true); // Content matches height
+        mainScroll.setFitToWidth(true);  // Content matches width (prevents horizontal scroll if possible)
+        mainScroll.setPannable(true);    // Allows drag-scrolling
+
+        // Set the ScrollPane as the tab content, NOT the HBox directly
+        tab.setContent(mainScroll);
         return tab;
     }
 

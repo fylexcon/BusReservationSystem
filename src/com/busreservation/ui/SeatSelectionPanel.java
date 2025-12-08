@@ -2,6 +2,7 @@ package com.busreservation.ui;
 
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
@@ -10,7 +11,7 @@ import javafx.scene.control.Separator;
 import javafx.geometry.Pos;
 import com.busreservation.model.Seat;
 import com.busreservation.model.ReservationStatus;
-import com.busreservation.utils.Constants;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,23 +27,28 @@ import java.util.function.Consumer;
  * - 2. Tıklama: Seçim iptal (yeşil/boş)
  */
 public class SeatSelectionPanel extends VBox {
+    private ScrollPane gridScrollPane;
     private GridPane seatGrid;
     private Map<Integer, Button> seatButtons;
+    private Map<Integer, Seat> seatDataMap; // Stores REAL data
     private int selectedSeatNumber;
     private Consumer<Integer> onSeatSelected;
     private Label selectedSeatLabel;
 
     public SeatSelectionPanel() {
         this.seatButtons = new HashMap<>();
+        this.seatDataMap = new HashMap<>();
         this.selectedSeatNumber = -1;
+
         this.setPadding(new Insets(15));
         this.setSpacing(10);
         this.setStyle("-fx-border-color: #e0e0e0; -fx-border-radius: 10; -fx-border-width: 1;");
 
-        initializeUI();
+        // Initialize empty
+        initializeUI(0);
     }
 
-    private void initializeUI() {
+    private void initializeUI(int i) {
         // Başlık
         Label titleLabel = new Label("🚌 Koltuk Düzeni");
         titleLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold;");
@@ -238,7 +244,7 @@ public class SeatSelectionPanel extends VBox {
         seatButtons.clear();
         selectedSeatNumber = -1;
         selectedSeatLabel.setText("Henüz koltuk seçilmedi");
-        initializeUI();
+        initializeUI(0);
     }
 
     /**
